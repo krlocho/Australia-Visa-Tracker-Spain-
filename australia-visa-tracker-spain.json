@@ -15,7 +15,7 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.3,
       "position": [
-        48,
+        -48,
         64
       ],
       "id": "d49cc647-a22e-4163-9c00-6a847ae322a9",
@@ -29,7 +29,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        272,
+        480,
         64
       ],
       "id": "7e691638-67e7-4583-99ce-4dc1239cc957",
@@ -38,15 +38,15 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=Busca el país Spain en este texto filtrado: {{ $json.data.replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ') }}",
+        "text": "=DATOS DE LA WEB (VISADOS): Busca el país Spain en este texto filtrado: {{ $json.data.replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ') }}\n\nDATOS DE LA API PÚBLICA (CLIMA):\nLa temperatura actual en Australia es de {{ $('Public_API_Weather').first().json.current_weather.temperature }}°C.",
         "options": {
-          "systemMessage": "=\"Actúa como un MICRO-PROCESADOR LÓGICO. Tu misión es detectar el estado de 'Spain' y ejecutar herramientas. PROHIBIDO generar texto de charla o confirmaciones.\n\nINSTRUCCIONES DE EXTRACCIÓN:\n\nAnaliza el fragmento de tabla/HTML proporcionado.\n\nLocaliza la fila de 'Spain'.\n\nIdentifica si el estado es 'Open' (Abierto) o 'Closed/Suspended' (Cerrado).\n\nACCIONES DETERMINISTAS:\n\nSi 'Spain' está ABIERTO:\n\nLlama a Send_a_text_message_in_Telegram (Mensaje: '¡ALERTA! Visado ABIERTO').\n\nLlama a Append_row_in_sheet (mensaje: 'ABIERTO', fecha: '{{ $now.format('dd/MM/yyyy') }}', hora: '{{ $now.format('HH:mm:ss') }}').\n\nSi 'Spain' está CERRADO:\n\nLlama a Append_row_in_sheet (mensaje: 'Cerrado', fecha: '{{ $now.format('dd/MM/yyyy') }}', hora: '{{ $now.format('HH:mm:ss') }}').\n\nSi NO encuentras a 'Spain':\n\nLlama a Append_row_in_sheet (mensaje: 'Error: Spain no detectado').\n\nRESTRICCIÓN DE SALIDA: No expliques qué herramienta usaste. Solo ejecútala y termina\"."
+          "systemMessage": "=\"Eres un asistente que analiza el estado de visados para 'Spain'.\\n\\nINSTRUCCIONES:\\n\\nRevisa si el visado está ABIERTO o CERRADO en el texto dado.\\n\\nSi el visado está ABIERTO:\\n1. Llama a la herramienta de Google Sheets para registrar que está abierto.\\n2. Llama OBLIGATORIAMENTE a la herramienta de Telegram para avisar de la buena noticia, incluyendo la temperatura de Australia.\\n3. Llama OBLIGATORIAMENTE a la herramienta 'Enviar_Email_Gmail' para mandar un correo con el estado, la temperatura de Australia y un mensaje de enhorabuena.\\n\\nSi el visado está CERRADO:\\n1. Llama a la herramienta de Telegram para avisar de que sigue cerrado, incluyendo la temperatura del clima.\\n2. Llama a la herramienta de Google Sheets para registrar que está cerrado.\\n\\nIMPORTANTE: Usa siempre las herramientas mencionadas, no te inventes información y no envíes texto simple sin usar las herramientas si se cumplen las condiciones.\""
         }
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
       "position": [
-        560,
+        768,
         64
       ],
       "id": "af1884cc-b28e-4124-b257-70d92fa8a472",
@@ -59,7 +59,7 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1,
       "position": [
-        496,
+        704,
         288
       ],
       "id": "7a39f4c9-9745-47f3-afa2-ad6bf504b430",
@@ -73,14 +73,14 @@
     },
     {
       "parameters": {
-        "chatId": "CHAT_ID",
+        "chatId": "={{ $('Configuracion_usuario').first().json.telegram_id }}",
         "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Text', ``, 'string') }}",
         "additionalFields": {}
       },
       "type": "n8n-nodes-base.telegramTool",
       "typeVersion": 1.2,
       "position": [
-        624,
+        832,
         288
       ],
       "id": "bb36a92f-3e90-444f-af18-59bf940fb073",
@@ -98,24 +98,20 @@
         "operation": "append",
         "documentId": {
           "__rl": true,
-          "value": "DOCUMENT_ID",
-          "mode": "list",
-          "cachedResultName": "log_australia",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bT_xa-oosEDhKGmCxPomgEvwxubE14RLewINaVGAl0Y/edit?usp=drivesdk"
+          "value": "={{ $('Configuracion_usuario').first().json.google_sheet_id }}",
+          "mode": "id"
         },
         "sheetName": {
           "__rl": true,
-          "value": "gid=0",
-          "mode": "list",
-          "cachedResultName": "Hoja 1",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bT_xa-oosEDhKGmCxPomgEvwxubE14RLewINaVGAl0Y/edit#gid=0"
+          "value": "={{ $('Configuracion_usuario').first().json.nombre_hoja }}",
+          "mode": "name"
         },
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "mensaje": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('mensaje', ``, 'string') }}",
-            "fecha": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fecha', ``, 'string') }}",
-            "hora": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('hora', ``, 'string') }}"
+            "mensaje": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('mensaje', `El mensaje de estado del visado que se va a guardar`, 'string') }}",
+            "fecha": "={{ $now.setZone('Europe/Madrid').toFormat('dd/MM/yyyy') }}",
+            "hora": "={{ $now.setZone('Europe/Madrid').toFormat('HH:mm:ss') }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -126,8 +122,7 @@
               "defaultMatch": false,
               "display": true,
               "type": "string",
-              "canBeUsedToMatch": true,
-              "removed": false
+              "canBeUsedToMatch": true
             },
             {
               "id": "fecha",
@@ -136,8 +131,7 @@
               "defaultMatch": false,
               "display": true,
               "type": "string",
-              "canBeUsedToMatch": true,
-              "removed": false
+              "canBeUsedToMatch": true
             },
             {
               "id": "hora",
@@ -146,8 +140,7 @@
               "defaultMatch": false,
               "display": true,
               "type": "string",
-              "canBeUsedToMatch": true,
-              "removed": false
+              "canBeUsedToMatch": true
             }
           ],
           "attemptToConvertTypes": false,
@@ -158,17 +151,95 @@
       "type": "n8n-nodes-base.googleSheetsTool",
       "typeVersion": 4.7,
       "position": [
-        752,
+        960,
         288
       ],
       "id": "f3e1c5fd-b004-4abe-b51d-e3f8d5425249",
       "name": "Append row in sheet in Google Sheets",
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "GOOGLE_SHEETS_ACCOUNT_ID",
+          "id": "JTic0Bw2RRahNQpI",
           "name": "Google Sheets account"
         }
       }
+    },
+    {
+      "parameters": {
+        "url": "https://api.open-meteo.com/v1/forecast?latitude=-35.2835&longitude=149.1281&current_weather=true",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        272,
+        64
+      ],
+      "id": "3960efa5-a5d4-47fa-81ea-ab66057b1ca7",
+      "name": "Public_API_Weather"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Configuracion_usuario').first().json.email_destino }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', `Asunto del correo (Ej: Estado de visado CERRADO)`, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', `Cuerpo del correo electrónico en formato texto. Incluir estado, temperatura y el chiste`, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        1104,
+        288
+      ],
+      "id": "503d0b6d-3ff0-46ee-b682-c99b52792fd8",
+      "name": "Enviar_Email_Gmail",
+      "webhookId": "4586c80f-e7d5-45c9-8104-64d92273e723",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "VbeOXfHiLA80to4s",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0bcb11ae-6730-42c1-824b-d2cfcb2a4af4",
+              "name": "email_destino",
+              "value": "thekrl88@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "d07174c6-e902-48b3-869f-7d495c44cad0",
+              "name": "telegram_id",
+              "value": "1227664921",
+              "type": "string"
+            },
+            {
+              "id": "39956270-81b6-4f9e-8cb1-e4e7ae167cf3",
+              "name": "nombre_hoja",
+              "value": "Hoja 1",
+              "type": "string"
+            },
+            {
+              "id": "b47c0d68-3953-4b1b-b4eb-dc6b36c51aa4",
+              "name": "google_sheet_id",
+              "value": "1bT_xa-oosEDhKGmCxPomgEvwxubE14RLewINaVGAl0Y",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        112,
+        -112
+      ],
+      "id": "820bd560-6300-4fad-bf27-13860f8c18a0",
+      "name": "Configuracion_usuario"
     }
   ],
   "pinData": {},
@@ -177,7 +248,7 @@
       "main": [
         [
           {
-            "node": "HTTP Request",
+            "node": "Configuracion_usuario",
             "type": "main",
             "index": 0
           }
@@ -227,6 +298,39 @@
           }
         ]
       ]
+    },
+    "Public_API_Weather": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar_Email_Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuracion_usuario": {
+      "main": [
+        [
+          {
+            "node": "Public_API_Weather",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -235,7 +339,7 @@
     "binaryMode": "separate",
     "availableInMCP": false
   },
-  "versionId": "9a7a3978-62cf-4b05-9a75-e319f04a2465",
+  "versionId": "425ab04d-b7a6-4e94-86d4-6fd2d3777377",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "897df49277ce7e5afff012a157e1f38b881c5f131bffa7ba236af827b3d60055"
